@@ -1,120 +1,154 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Nick's Animated Shorts Studio V2</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nick's Animated Shorts Studio V3</title>
 <style>
-:root{color-scheme:dark;--bg:#10131b;--panel:#1b2130;--line:#30394d;--accent:#76d6c3;--muted:#aab4c7}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f6fb;font:14px system-ui,Arial,sans-serif}
-header{padding:14px 16px;border-bottom:1px solid var(--line);background:#151a25;position:sticky;top:0;z-index:5}
-h1{font-size:17px;margin:0}header small{color:var(--muted)}
-main{max-width:900px;margin:auto;padding:12px;display:grid;gap:12px}
-.stage-wrap{display:flex;justify-content:center;background:#090b10;border:1px solid var(--line);border-radius:14px;padding:10px}
-#stage{width:min(100%,420px);aspect-ratio:9/16;position:relative;overflow:hidden;border-radius:8px;background:#26364c}
-#stage canvas{display:block;width:100%;height:100%}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-button,select,input[type=text]{background:#293247;color:#fff;border:1px solid #46516a;border-radius:9px;padding:10px;font:inherit}
-button{cursor:pointer}button.primary{background:#176b62;border-color:#319b8d}
-label{display:flex;gap:7px;align-items:center;color:var(--muted);font-size:13px}
-input[type=range]{width:100%;padding:0;accent-color:var(--accent)}
-input[type=file]{max-width:100%;color:#cbd5e1}
-.note{color:var(--muted);font-size:12px;line-height:1.5}#status{color:var(--accent);font-size:12px}
-#caption{font-size:13px;color:#fff;background:#263247;padding:9px;border-radius:8px;min-height:38px}
-hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+:root{color-scheme:dark;--bg:#10131b;--panel:#1b2130;--line:#343d50;--gold:#e4b65e;--text:#f4f5f7;--muted:#aeb7c7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,Arial,sans-serif}
+header{padding:16px 14px 10px;text-align:center}h1{font-size:21px;margin:0 0 4px}header p{margin:0;color:var(--muted);font-size:13px}
+main{max-width:900px;margin:auto;padding:10px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px}
+.preview-wrap{display:flex;justify-content:center;align-items:center;background:#080a10;border-radius:10px;padding:10px}
+canvas{display:block;width:min(100%,360px);height:auto;aspect-ratio:9/16;border-radius:7px;background:#161b27}
+h2{font-size:16px;margin:0 0 10px;color:var(--gold)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+button,select,input[type=file]{font:inherit}button{background:#293348;color:white;border:1px solid #4b5871;border-radius:9px;padding:10px 13px;font-weight:600}
+button.primary{background:#a87527;border-color:#d5a34d;color:#fff}button:active{transform:scale(.98)}
+input[type=range]{width:100%;accent-color:var(--gold)}input[type=file]{max-width:100%;color:var(--muted)}
+small,.muted{color:var(--muted)}.status{font-size:13px;color:#bcd5ff;min-height:20px}
+label{display:flex;gap:7px;align-items:center}.pill{border:1px solid var(--line);border-radius:99px;padding:5px 9px;color:var(--muted);font-size:12px}
+@media(min-width:760px){main{grid-template-columns:390px minmax(0,1fr);align-items:start}.preview-panel{position:sticky;top:10px}}
 </style>
 </head>
 <body>
-<header><h1>Nick's Animated Shorts Studio — V2</h1><small>Vertical courtroom scene · Voiceover sync · Android browser</small></header>
+<header><h1>Nick's Animated Shorts Studio V3</h1><p>Vertical 9:16 courtroom scene • voiceover sync • video export</p></header>
 <main>
-<section class="stage-wrap"><div id="stage"></div></section>
+<section class="panel preview-panel">
+  <h2>Live preview</h2>
+  <div class="preview-wrap"><canvas id="stage" width="720" height="1280"></canvas></div>
+  <div class="row"><button class="primary" id="playBtn">▶ Play</button><button id="pauseBtn">Ⅱ Pause</button><button id="resetBtn">↺ Reset</button><span class="pill" id="clock">0.0 / 45.0s</span></div>
+  <div class="status" id="status">Ready. Gerald and the judge should be visible in the preview.</div>
+</section>
 <section class="panel">
- <div class="row"><button class="primary" id="play">▶ Play</button><button id="reset">↺ Reset</button>
- <select id="shot"><option value="wide">Wide shot</option><option value="gerald">Gerald close-up</option><option value="judge">Judge close-up</option><option value="side">Side angle</option></select></div>
- <p class="note">Preview runs as a vertical 9:16 scene. Upload your narration below; playback and recording will follow the audio duration.</p>
- <hr>
- <b>1. Voiceover</b>
- <p><input id="audioFile" type="file" accept="audio/*"></p>
- <audio id="voice" controls style="width:100%"></audio>
- <div class="row"><label><input type="checkbox" id="syncAudio" checked> Sync animation to voiceover</label></div>
- <div class="note" id="audioInfo">No voiceover loaded yet. You can still preview a 45-second scene.</div>
- <hr>
- <b>2. Scene timeline</b>
- <label>Position <span id="time">0.0s</span> / <span id="total">45.0s</span></label>
- <input id="timeline" type="range" min="0" max="45" step=".1" value="0">
- <div class="row"><label>Scene length <select id="duration"><option>40</option><option selected>45</option><option>50</option></select> seconds</label></div>
- <hr>
- <b>3. Character actions</b>
- <div class="row">
- <button id="talk">Talking: ON</button><button id="gesture">Hand gestures: ON</button>
- <button id="geraldBtn">Hide Gerald</button><button id="judgeBtn">Hide Judge</button><button id="lightsBtn">Toggle lights</button>
- </div>
- <p id="caption">Narration preview: add your voiceover to begin syncing the scene.</p>
- <hr>
- <b>4. Export</b>
- <div class="row"><button id="png">Save PNG</button><button class="primary" id="record">Record video + voiceover</button></div>
- <p id="status">Ready.</p>
- <p class="note">Recording uses the browser's WebM recorder and combines the scene with the uploaded voiceover when supported. Some Android browsers may limit background recording; keep this page open while recording.</p>
+  <h2>1. Voiceover</h2>
+  <div class="row"><input id="audioFile" type="file" accept="audio/*"></div>
+  <audio id="audio" controls style="width:100%;display:none"></audio>
+  <div class="row"><button id="syncBtn">Sync animation to voiceover</button><span class="muted" id="audioInfo">No voiceover loaded yet.</span></div>
+  <h2 style="margin-top:18px">2. Scene timeline</h2>
+  <div class="row"><label>Scene length <select id="duration"><option value="40">40 seconds</option><option value="45" selected>45 seconds</option><option value="50">50 seconds</option></select></label></div>
+  <label class="muted" for="scrub">Position</label><input id="scrub" type="range" min="0" max="45" step="0.1" value="0">
+  <div class="row"><span id="position">0.0s</span><span class="muted">/</span><span id="total">45.0s</span></div>
+  <h2 style="margin-top:18px">3. Character actions</h2>
+  <div class="row"><button id="geraldBtn">Hide Gerald</button><button id="judgeBtn">Hide Judge</button><button id="lightsBtn">Toggle lights</button></div>
+  <div class="row"><label><input type="checkbox" id="talking" checked> Talking animation</label><label><input type="checkbox" id="gestures" checked> Hand gestures</label></div>
+  <h2 style="margin-top:18px">4. Export</h2>
+  <div class="row"><button id="pngBtn">Save PNG</button><button class="primary" id="recordBtn">Record video + voiceover</button></div>
+  <p class="muted" style="font-size:12px">Keep this page open while recording. Export is WebM; playback support depends on your device/browser.</p>
 </section>
 </main>
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-const host=document.querySelector('#stage'), renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(host.clientWidth,host.clientHeight);renderer.shadowMap.enabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
-const scene=new THREE.Scene();scene.background=new THREE.Color('#26364c');
-const camera=new THREE.PerspectiveCamera(38,host.clientWidth/host.clientHeight,.1,100);
-scene.add(new THREE.HemisphereLight(0xbfdcff,0x49372c,2));
-const key=new THREE.DirectionalLight(0xffe0b2,3);key.position.set(-4,9,7);key.castShadow=true;scene.add(key);
-const fill=new THREE.PointLight(0x91b9ff,35,22);fill.position.set(5,5,2);scene.add(fill);
-function material(c){return new THREE.MeshStandardMaterial({color:c,roughness:.85})}
-function box(x,y,z,sx,sy,sz,c){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
-box(0,-.15,0,12,.3,15,'#665044');box(0,4,-4.3,12,8,.35,'#34465d');
-for(const x of [-5,-3.3,3.3,5]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.22,.28,6,16),material('#b99a70'));p.position.set(x,3,-3.9);scene.add(p)}
-box(0,1.15,-2.4,5.2,1.4,1.1,'#4a2923');box(0,1.9,-2.4,5.5,.14,1.25,'#c39b5b');
-box(-2,.55,1,2.1,.9,1.1,'#53332b');box(2,.55,1,2.1,.9,1.1,'#53332b');
-for(const x of [-4.3,-2.8,2.8,4.3])for(const z of [2.4,3.6]){box(x,.5,z,.9,.25,.7,'#7c4d3e');box(x,.95,z+.25,.9,.8,.2,'#7c4d3e')}
-function faceTexture(kind){const c=document.createElement('canvas');c.width=512;c.height=768;const g=c.getContext('2d');const skin=kind==='judge'?'#d9a477':'#c98d69',shirt=kind==='judge'?'#252b3b':'#5a6680';
-g.fillStyle=shirt;g.beginPath();g.roundRect(105,380,302,330,55);g.fill();g.fillStyle=skin;g.beginPath();g.ellipse(256,270,130,155,0,0,Math.PI*2);g.fill();
-g.fillStyle=kind==='judge'?'#514034':'#302a28';g.beginPath();g.arc(256,178,132,Math.PI,Math.PI*2);g.fill();
-g.strokeStyle='#35241f';g.lineWidth=13;g.beginPath();g.moveTo(165,235);g.lineTo(220,225);g.moveTo(292,225);g.lineTo(347,235);g.stroke();
-g.fillStyle='#fff';g.beginPath();g.ellipse(194,270,31,24,0,0,Math.PI*2);g.ellipse(318,270,31,24,0,0,Math.PI*2);g.fill();g.fillStyle='#28211f';g.beginPath();g.arc(200,272,12,0,Math.PI*2);g.arc(312,272,12,0,Math.PI*2);g.fill();
-g.strokeStyle='#673d32';g.lineWidth=10;g.beginPath();g.moveTo(256,275);g.lineTo(244,330);g.stroke();g.strokeStyle='#713b37';g.lineWidth=9;g.beginPath();g.moveTo(210,360);g.quadraticCurveTo(256,390,302,360);g.stroke();
-if(kind==='judge'){g.fillStyle='#292b31';g.fillRect(190,405,132,150);g.fillStyle='#eee';g.beginPath();g.moveTo(220,405);g.lineTo(256,465);g.lineTo(292,405);g.fill()}
-const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.DoubleSide})}
-function makeChar(kind,x,z){const group=new THREE.Group();const body=new THREE.Mesh(new THREE.PlaneGeometry(2.4,3.6),faceTexture(kind));body.position.y=1.8;group.add(body);
-const armMat=material(kind==='judge'?'#252b3b':'#5a6680');const armGeo=new THREE.BoxGeometry(.25,1.05,.25);
-const left=new THREE.Mesh(armGeo,armMat),right=new THREE.Mesh(armGeo,armMat);left.position.set(-.92,.7,.05);right.position.set(.92,.7,.05);group.add(left,right);group.userData={left,right,body};group.position.set(x,.2,z);scene.add(group);return group}
-const gerald=makeChar('gerald',-2.2,1.4),judge=makeChar('judge',0,-1.45);judge.scale.set(.9,.9,.9);
-function shot(s){if(s==='wide'){camera.position.set(0,5.3,13);camera.lookAt(0,2.2,0)}if(s==='gerald'){camera.position.set(-3.5,3.5,7);camera.lookAt(-2.1,2.4,1)}if(s==='judge'){camera.position.set(0,3.5,5.2);camera.lookAt(0,2.4,-1.5)}if(s==='side'){camera.position.set(7,4,8);camera.lookAt(0,2,0)}}
-const $=id=>document.getElementById(id);let duration=45,playing=false,elapsed=0,raf=0,talking=true,gestures=true,lights=true,audioURL=null;
-const voice=$('voice'),timeline=$('timeline');
-function draw(t){elapsed=t;const d=voice.src&&$('syncAudio').checked?voice.duration:duration;timeline.value=Math.min(t,Number.isFinite(d)?d:duration);$('time').textContent=t.toFixed(1)+'s';$('total').textContent=(Number.isFinite(d)?d:duration).toFixed(1)+'s';
-for(const [obj,phase] of [[gerald,0],[judge,1]]){obj.position.y=.2+Math.sin(t*2+phase)*.035;obj.rotation.z=Math.sin(t*1.3+phase)*.018;const swing=gestures?Math.sin(t*3+phase)*.5:0;obj.userData.left.rotation.z=swing;obj.userData.right.rotation.z=-swing;if(talking){obj.userData.body.scale.y=1+Math.abs(Math.sin(t*8+phase))*.012}else obj.userData.body.scale.y=1}
-renderer.render(scene,camera)}
-function stop(){playing=false;cancelAnimationFrame(raf);$('play').textContent='▶ Play'}
-function frame(){if(!playing)return;const sync=$('syncAudio').checked&&voice.src;const t=sync?voice.currentTime:elapsed+(performance.now()-lastTick)/1000;const max=sync&&Number.isFinite(voice.duration)?voice.duration:duration;draw(Math.min(t,max));lastTick=performance.now();if(t>=max){stop();if(sync)voice.pause();return}raf=requestAnimationFrame(frame)}
-let lastTick=0;
-$('play').onclick=()=>{if(playing){stop();voice.pause();return}if(elapsed>=duration)elapsed=0;playing=true;$('play').textContent='Ⅱ Pause';if(voice.src&&$('syncAudio').checked){voice.currentTime=Math.min(elapsed,voice.duration||0);voice.play().catch(()=>{});lastTick=performance.now()}else lastTick=performance.now();raf=requestAnimationFrame(frame)};
-$('reset').onclick=()=>{stop();voice.pause();voice.currentTime=0;draw(0)};
-$('shot').onchange=e=>{shot(e.target.value);renderer.render(scene,camera)};
-$('duration').onchange=e=>{duration=+e.target.value;if(!voice.src){timeline.max=duration;draw(Math.min(elapsed,duration))}};
-$('audioFile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(audioURL)URL.revokeObjectURL(audioURL);audioURL=URL.createObjectURL(f);voice.src=audioURL;voice.load();voice.onloadedmetadata=()=>{$('audioInfo').textContent=`Loaded: ${f.name} · ${voice.duration.toFixed(1)} seconds. Scene playback will follow this audio length.`;timeline.max=voice.duration;draw(0)}};
-voice.onended=()=>{if(playing)stop()};voice.ontimeupdate=()=>{if(playing&&$('syncAudio').checked)draw(voice.currentTime)};
-timeline.oninput=e=>{stop();const t=+e.target.value;elapsed=t;if(voice.src&&$('syncAudio').checked)voice.currentTime=Math.min(t,voice.duration||t);draw(t)};
-$('talk').onclick=e=>{talking=!talking;e.target.textContent='Talking: '+(talking?'ON':'OFF');draw(elapsed)};
-$('gesture').onclick=e=>{gestures=!gestures;e.target.textContent='Hand gestures: '+(gestures?'ON':'OFF');draw(elapsed)};
-$('geraldBtn').onclick=e=>{gerald.visible=!gerald.visible;e.target.textContent=gerald.visible?'Hide Gerald':'Show Gerald';renderer.render(scene,camera)};
-$('judgeBtn').onclick=e=>{judge.visible=!judge.visible;e.target.textContent=judge.visible?'Hide Judge':'Show Judge';renderer.render(scene,camera)};
-$('lightsBtn').onclick=()=>{lights=!lights;key.intensity=lights?3:.35;fill.intensity=lights?35:4;renderer.render(scene,camera)};
-$('png').onclick=()=>{renderer.render(scene,camera);const a=document.createElement('a');a.download='shorts-scene.png';a.href=renderer.domElement.toDataURL('image/png');a.click()};
-$('record').onclick=()=>{if(!renderer.domElement.captureStream||!window.MediaRecorder){$('status').textContent='WebM recording is not supported in this browser.';return}
-const canvasStream=renderer.domElement.captureStream(30),tracks=[...canvasStream.getVideoTracks()];let audioStream=null;
-if(voice.src&&voice.captureStream){audioStream=voice.captureStream();tracks.push(...audioStream.getAudioTracks())}
-const stream=new MediaStream(tracks);let rec;try{rec=new MediaRecorder(stream,{mimeType:'video/webm'})}catch(e){rec=new MediaRecorder(stream)}
-const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{const blob=new Blob(chunks,{type:'video/webm'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='shorts-with-voiceover.webm';a.click();setTimeout(()=>URL.revokeObjectURL(url),4000);$('status').textContent='Export finished. Check Downloads.'};
-elapsed=0;draw(0);if(voice.src&&$('syncAudio').checked){voice.currentTime=0;voice.play().catch(()=>{})}rec.start();playing=true;lastTick=performance.now();$('status').textContent='Recording… keep this tab open.';raf=requestAnimationFrame(frame);
-const max=voice.src&&$('syncAudio').checked?voice.duration:duration;setTimeout(()=>{if(rec.state!=='inactive')rec.stop();stop();voice.pause()},Math.max(1000,(Number.isFinite(max)?max:duration)*1000+250));};
-function resize(){const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);draw(elapsed)}
-window.addEventListener('resize',resize);shot('wide');timeline.max=duration;draw(0);
+<script>
+(() => {
+'use strict';
+const canvas=document.getElementById('stage'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+let duration=45,time=0,playing=false,raf=0,last=0,showGerald=true,showJudge=true,lights=true,recording=false;
+const audio=$('audio');
+function rounded(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=4;ctx.stroke();}}
+function text(str,x,y,size,color='#fff',align='center',weight='600'){ctx.font=`${weight} ${size}px system-ui,Arial`;ctx.fillStyle=color;ctx.textAlign=align;ctx.fillText(str,x,y);}
+function drawRoom(t){
+  const g=ctx.createLinearGradient(0,0,0,1280);g.addColorStop(0,lights?'#293b56':'#111827');g.addColorStop(.55,lights?'#536276':'#222936');g.addColorStop(1,'#171b25');ctx.fillStyle=g;ctx.fillRect(0,0,720,1280);
+  // back wall panels and ceiling depth
+  ctx.fillStyle=lights?'#35465c':'#202938';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(720,0);ctx.lineTo(650,470);ctx.lineTo(70,470);ctx.closePath();ctx.fill();
+  for(let x=95;x<720;x+=132){ctx.strokeStyle=lights?'#66778b':'#303b4b';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(90+(x-95)*.9,470);ctx.stroke();}
+  // wall emblem
+  rounded(285,90,150,118,12,'#1d2b3e','#b58a49');text('COURT',360,160,31,'#e9c77e','center','800');
+  // floor perspective
+  ctx.fillStyle='#5a4438';ctx.beginPath();ctx.moveTo(70,470);ctx.lineTo(650,470);ctx.lineTo(720,1280);ctx.lineTo(0,1280);ctx.closePath();ctx.fill();
+  for(let i=0;i<8;i++){let y=510+i*i*12;ctx.strokeStyle='#80614b';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(720,y);ctx.stroke();}
+  // judge bench
+  ctx.fillStyle='#4a2e25';ctx.beginPath();ctx.moveTo(355,470);ctx.lineTo(690,470);ctx.lineTo(720,750);ctx.lineTo(330,750);ctx.closePath();ctx.fill();
+  rounded(350,460,340,55,8,'#704632','#b58a49');rounded(380,530,280,155,8,'#573729','#a27b50');
+  text('JUDGE',520,610,26,'#e7c47d');
+  // counsel table
+  ctx.fillStyle='#4b3026';ctx.beginPath();ctx.moveTo(30,770);ctx.lineTo(350,770);ctx.lineTo(410,950);ctx.lineTo(0,950);ctx.closePath();ctx.fill();
+  rounded(28,755,330,45,8,'#805239','#bd955e');
+  // side columns
+  [35,660].forEach(x=>{rounded(x,180,32,300,8,lights?'#68778a':'#333d4c','#a98a5d');});
+  // soft spotlight
+  if(lights){let s=ctx.createRadialGradient(360,410,20,360,410,440);s.addColorStop(0,'rgba(255,232,177,.17)');s.addColorStop(1,'rgba(255,232,177,0)');ctx.fillStyle=s;ctx.fillRect(0,0,720,900);}
+}
+function drawPerson(x,y,scale,kind,t){
+  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+  const isJudge=kind==='judge',bob=Math.sin(t*3+(isJudge?1:0))*(playing?3:0);
+  ctx.translate(0,bob);
+  // shadow
+  ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(0,8,100,22,0,0,Math.PI*2);ctx.fill();
+  // body / robe
+  ctx.fillStyle=isJudge?'#282d38':'#263f5b';ctx.beginPath();ctx.moveTo(-76,-150);ctx.quadraticCurveTo(-95,-105,-105,0);ctx.lineTo(105,0);ctx.quadraticCurveTo(95,-105,76,-150);ctx.closePath();ctx.fill();ctx.strokeStyle='#111722';ctx.lineWidth=5;ctx.stroke();
+  if(isJudge){ctx.fillStyle='#e8e4dc';ctx.fillRect(-25,-150,50,145);ctx.fillStyle='#171b22';ctx.fillRect(-18,-145,36,90);}
+  else {ctx.fillStyle='#d9e0e7';ctx.beginPath();ctx.moveTo(-27,-148);ctx.lineTo(0,-105);ctx.lineTo(27,-148);ctx.lineTo(0,-40);ctx.closePath();ctx.fill();}
+  // neck and head
+  rounded(-20,-184,40,48,10,'#c98762');ctx.fillStyle='#d99a76';ctx.beginPath();ctx.ellipse(0,-225,66,76,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#6c4438';ctx.lineWidth=4;ctx.stroke();
+  // hair
+  ctx.fillStyle=isJudge?'#dedbd2':'#33251f';ctx.beginPath();ctx.arc(0,-247,65,Math.PI,Math.PI*2);ctx.lineTo(62,-226);ctx.quadraticCurveTo(35,-255,0,-248);ctx.quadraticCurveTo(-35,-258,-62,-225);ctx.closePath();ctx.fill();
+  // ears
+  ctx.fillStyle='#d99a76';ctx.beginPath();ctx.ellipse(-65,-220,12,20,0,0,Math.PI*2);ctx.ellipse(65,-220,12,20,0,0,Math.PI*2);ctx.fill();
+  // eyes
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(-24,-225,13,17,0,0,Math.PI*2);ctx.ellipse(24,-225,13,17,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#25252a';ctx.beginPath();ctx.arc(-22,-222,6,0,Math.PI*2);ctx.arc(26,-222,6,0,Math.PI*2);ctx.fill();
+  // brows, nose, mouth
+  ctx.strokeStyle='#49332d';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-40,-250);ctx.lineTo(-10,-247);ctx.moveTo(12,-247);ctx.lineTo(42,-250);ctx.stroke();
+  ctx.strokeStyle='#9a5e4d';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,-220);ctx.lineTo(-5,-194);ctx.lineTo(6,-191);ctx.stroke();
+  ctx.strokeStyle='#6e3433';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-18,-176);ctx.quadraticCurveTo(0,-165+( $('talking').checked&&playing?Math.sin(t*12)*5:0),18,-176);ctx.stroke();
+  if(isJudge){ctx.strokeStyle='#d7d2c8';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-38,-185);ctx.quadraticCurveTo(0,-150,38,-185);ctx.stroke();}
+  // arms and hands
+  const swing=$('gestures').checked&&playing?Math.sin(t*4+(isJudge?1:0))*17:0;
+  ctx.strokeStyle=isJudge?'#242a35':'#263f5b';ctx.lineWidth=28;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-65,-135);ctx.lineTo(-90+swing,-48);ctx.moveTo(65,-135);ctx.lineTo(90-swing,-48);ctx.stroke();
+  ctx.fillStyle='#d99a76';ctx.beginPath();ctx.arc(-90+swing,-43,16,0,Math.PI*2);ctx.arc(90-swing,-43,16,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+}
+function draw(t){
+  ctx.clearRect(0,0,720,1280);drawRoom(t);
+  if(showJudge)drawPerson(520,735,1.08,'judge',t);
+  if(showGerald)drawPerson(220,1010,1.18,'gerald',t);
+  // cinematic vignette
+  let v=ctx.createRadialGradient(360,600,400,360,600,850);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.32)');ctx.fillStyle=v;ctx.fillRect(0,0,720,1280);
+  $('clock').textContent=`${time.toFixed(1)} / ${duration.toFixed(1)}s`;$('position').textContent=`${time.toFixed(1)}s`;$('scrub').value=time;
+}
+function tick(ts){if(!playing)return;let dt=last?(ts-last)/1000:0;last=ts;time+=dt;if(time>=duration){time=duration;playing=false;if(!audio.paused)audio.pause();}draw(time);if(playing)raf=requestAnimationFrame(tick);}
+function play(){if(playing)return;playing=true;last=0;if(audio.src){audio.currentTime=Math.min(time,audio.duration||time);audio.play().catch(()=>{});}raf=requestAnimationFrame(tick);}
+function pause(){playing=false;cancelAnimationFrame(raf);if(!audio.paused)audio.pause();}
+$('playBtn').onclick=play;$('pauseBtn').onclick=pause;$('resetBtn').onclick=()=>{pause();time=0;if(audio.src)audio.currentTime=0;draw(time);};
+$('duration').onchange=e=>{duration=Number(e.target.value);$('scrub').max=duration;$('total').textContent=duration.toFixed(1)+'s';if(time>duration)time=duration;draw(time);};
+$('scrub').oninput=e=>{pause();time=Number(e.target.value);if(audio.src)audio.currentTime=time;draw(time);};
+$('audioFile').onchange=e=>{const f=e.target.files[0];if(!f)return;audio.src=URL.createObjectURL(f);audio.style.display='block';audio.onloadedmetadata=()=>{$('audioInfo').textContent=`Loaded: ${f.name} • ${audio.duration.toFixed(1)}s`;$('status').textContent='Voiceover loaded. Tap Sync animation to voiceover.';};};
+$('syncBtn').onclick=()=>{if(!audio.src){$('status').textContent='Please choose a voiceover file first.';return;}duration=Math.max(1,audio.duration||45);$('duration').value=duration<=40?40:duration<=45?45:50;$('scrub').max=duration;$('total').textContent=duration.toFixed(1)+'s';time=0;audio.currentTime=0;draw(0);$('status').textContent='Synced. Press Play to preview the scene with narration.';};
+$('geraldBtn').onclick=()=>{showGerald=!showGerald;$('geraldBtn').textContent=showGerald?'Hide Gerald':'Show Gerald';draw(time);};
+$('judgeBtn').onclick=()=>{showJudge=!showJudge;$('judgeBtn').textContent=showJudge?'Hide Judge':'Show Judge';draw(time);};
+$('lightsBtn').onclick=()=>{lights=!lights;draw(time);};
+$('talking').onchange=()=>draw(time);$('gestures').onchange=()=>draw(time);
+$('pngBtn').onclick=()=>{draw(time);const a=document.createElement('a');a.download='courtroom-scene.png';a.href=canvas.toDataURL('image/png');a.click();};
+$('recordBtn').onclick=async()=>{
+ if(recording)return;
+ if(!window.MediaRecorder||!canvas.captureStream){$('status').textContent='Video recording is not supported in this browser.';return;}
+ recording=true;$('recordBtn').disabled=true;pause();time=0;draw(0);
+ const videoStream=canvas.captureStream(30);let combined=new MediaStream(videoStream.getVideoTracks());
+ let audioCtx=null,source=null,dest=null;
+ try{
+   if(audio.src){audioCtx=new (window.AudioContext||window.webkitAudioContext)();await audioCtx.resume();source=audioCtx.createMediaElementSource(audio);dest=audioCtx.createMediaStreamDestination();source.connect(dest);source.connect(audioCtx.destination);dest.stream.getAudioTracks().forEach(tr=>combined.addTrack(tr));}
+   const mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')?'video/webm;codecs=vp9,opus':'video/webm';
+   const rec=new MediaRecorder(combined,{mimeType:mime});const chunks=[];
+   rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+   rec.onstop=()=>{const blob=new Blob(chunks,{type:'video/webm'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='courtroom-short.webm';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);videoStream.getTracks().forEach(x=>x.stop());combined.getTracks().forEach(x=>x.stop());if(audioCtx)audioCtx.close();recording=false;$('recordBtn').disabled=false;$('status').textContent='Recording finished. Check your Downloads folder for courtroom-short.webm.';};
+   rec.start(250);if(audio.src){audio.currentTime=0;await audio.play().catch(()=>{});}
+   const start=performance.now();const recordFrame=()=>{time=Math.min((performance.now()-start)/1000,duration);draw(time);if(time<duration)requestAnimationFrame(recordFrame);else{if(audio.src)audio.pause();rec.stop();}};
+   $('status').textContent='Recording… keep this page open until it finishes.';requestAnimationFrame(recordFrame);
+ }catch(err){recording=false;$('recordBtn').disabled=false;$('status').textContent='Recording failed: '+err.message;videoStream.getTracks().forEach(x=>x.stop());if(audioCtx)audioCtx.close();}
+};
+draw(0);
+})();
 </script>
-</body></html>
+</body>
+</html>
