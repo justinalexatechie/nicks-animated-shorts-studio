@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Nick's Animated Shorts Studio V4</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10131b;color:#f4f5f8;font:14px system-ui,Arial}
+header{padding:12px 14px;background:#191f2b;position:sticky;top:0;z-index:2}h1{font-size:17px;margin:0 0 4px}small{color:#b8c1d1}
+main{max-width:900px;margin:auto;padding:12px;display:grid;gap:12px}
+.preview{width:min(100%,420px);margin:auto;background:#05070b;border:1px solid #3a4355;border-radius:12px;overflow:hidden}
+canvas{display:block;width:100%;height:auto;aspect-ratio:9/16}
+.panel{background:#1a202c;padding:12px;border-radius:12px;display:grid;gap:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,select,input{font:inherit;color:#fff;background:#303a4d;border:1px solid #56647b;border-radius:8px;padding:10px}
+button{cursor:pointer}button.primary{background:#2765bd;border-color:#4388e8}
+label{display:flex;align-items:center;gap:7px;color:#dce3ee}input[type=checkbox]{width:18px;height:18px}
+input[type=range]{width:100%;padding:0}audio{width:100%}
+#status{color:#a9d2ff;min-height:18px}
+</style></head>
+<body>
+<header><h1>Nick's Animated Shorts Studio — V4</h1><small>9:16 courtroom animation • natural upper-body gestures</small></header>
+<main>
+<div class="preview"><canvas id="scene" width="720" height="1280"></canvas></div>
+<section class="panel">
+ <div class="row"><button class="primary" id="play">▶ Play</button><button id="reset">↺ Reset</button><button id="png">Save PNG</button><button id="record">Record WebM</button></div>
+ <div class="row"><label>Duration <select id="duration"><option>40</option><option selected>45</option><option>50</option></select> sec</label><label><input type="checkbox" id="gerald" checked> Gerald</label><label><input type="checkbox" id="judge" checked> Judge</label><label><input type="checkbox" id="lights" checked> Lights</label></div>
+ <label>Timeline <span id="time">0.0s</span></label><input id="seek" type="range" min="0" max="45" step=".1" value="0">
+</section>
+<section class="panel">
+ <b>Voiceover</b><input id="audioFile" type="file" accept="audio/*"><audio id="audio" controls></audio>
+ <div class="row"><button id="sync">Sync animation to voiceover</button><label><input id="talk" type="checkbox" checked> Talking animation</label></div>
+ <div id="status">Ready. Add voiceover or press Play.</div>
+</section>
+</main>
+<script>
+(()=>{
+const c=document.getElementById('scene'),ctx=c.getContext('2d'),W=720,H=1280;
+const $=id=>document.getElementById(id);
+let duration=45,t=0,playing=false,last=0,raf=0,recording=false,recorder=null,chunks=[];
+const audio=$('audio');
+function rounded(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=5;ctx.stroke()}}
+function line(x1,y1,x2,y2,width,color){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=width;ctx.strokeStyle=color;ctx.lineCap='round';ctx.stroke()}
+function ellipse(x,y,rx,ry,color){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=color;ctx.fill()}
+function drawRoom(){
+ let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#28374b');g.addColorStop(.55,'#172638');g.addColorStop(1,'#0b111b');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ // courtroom walls and columns
+ for(let x of [55,600]){rounded(x,120,65,760,10,'#b4a58a','#514b45');rounded(x+12,145,41,700,5,'#d4c5a8');}
+ ctx.fillStyle='#4a3027';ctx.fillRect(0,860,W,420);
+ for(let y=890;y<1280;y+=42)line(0,y,W,y,3,'#76513b');
+ // back wall panels
+ for(let x=150;x<570;x+=105){rounded(x,180,72,480,4,'#34465a','#68778a')}
+ // judge bench
+ rounded(90,650,540,245,12,'#4b2e24','#b18b5c');
+ rounded(65,620,590,65,8,'#754832','#c29b65');
+ rounded(115,700,490,40,5,'#2c1c18');
+ // seal
+ ellipse(360,560,70,70,'#c8a45f');ellipse(360,560,58,58,'#344a5e');ellipse(360,560,42,42,'#c8a45f');
+ ctx.fillStyle='#fff0c9';ctx.font='bold 28px Georgia';ctx.textAlign='center';ctx.fillText('COURT',360,570);
+ // witness stand
+ rounded(480,835,170,190,8,'#563528','#b48a59');rounded(460,820,210,45,8,'#805239','#c49a62');
+}
+function person(x,y,s,kind,phase,visible){
+ if(!visible)return;
+ ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+ const isJudge=kind==='judge',skin=isJudge?'#c98e68':'#b87850',coat=isJudge?'#242a36':'#263e57',shirt=isJudge?'#eee7dc':'#e6e0d4';
+ const bob=Math.sin(phase*2.1+(isJudge?1:0))*(isJudge?2.5:3.5);
+ const nod=Math.sin(phase*1.45+(isJudge?1.3:0))*(isJudge?0.035:0.055);
+ // legs stay planted
+ rounded(-48,370,42,155,'#252a34');rounded(8,370,42,155,'#252a34');
+ rounded(-60,510,66,22,'#171b22');rounded(0,510,66,22,'#171b22');
+ // torso
+ ctx.translate(0,bob);
+ rounded(-88,150,176,235,28,coat,'#111722');
+ rounded(-30,160,60,180,8,shirt);
+ if(isJudge){ctx.fillStyle='#ddd5c8';ctx.beginPath();ctx.moveTo(-22,160);ctx.lineTo(0,235);ctx.lineTo(22,160);ctx.fill();}
+ else {rounded(-14,160,28,150,'#314d69');}
+ // neck and head with gentle nod
+ ctx.save();ctx.translate(0,150);ctx.rotate(nod);
+ rounded(-22,-28,44,55,12,skin);
+ ellipse(0,-92,72,83,skin);
+ // ears
+ ellipse(-70,-90,13,22,skin);ellipse(70,-90,13,22,skin);
+ // hair
+ if(isJudge){ctx.fillStyle='#d6d4ce';ctx.beginPath();ctx.arc(0,-118,70,Math.PI,Math.PI*2);ctx.lineTo(65,-105);ctx.quadraticCurveTo(0,-155,-65,-105);ctx.fill();}
+ else {ctx.fillStyle='#30241f';ctx.beginPath();ctx.arc(0,-122,72,Math.PI,Math.PI*2);ctx.lineTo(66,-105);ctx.quadraticCurveTo(0,-160,-66,-105);ctx.fill();}
+ // brows and eyes
+ line(-42,-105,-15,-108,7,'#3b2822');line(15,-108,42,-105,7,'#3b2822');
+ ellipse(-27,-88,7,9,'#171717');ellipse(27,-88,7,9,'#171717');
+ line(0,-82,-5,-55,5,'#89543e');
+ // mouth talking
+ const talk=$('talk').checked && (Math.sin(phase*8)>-.25);
+ if(talk){ellipse(0,-35,13,9,'#542b2a');ellipse(0,-31,7,3,'#e8a29a');}
+ else line(-13,-35,13,-35,4,'#6d3430');
+ ctx.restore();
+ // arms: alternating expressive gesture, elbow and hand clearly visible
+ const swing=Math.sin(phase*2.7+(isJudge?1.6:0));
+ const gesture=Math.max(0,Math.sin(phase*1.35+(isJudge?2.1:0)));
+ const leftA=-0.18+swing*.13;
+ const rightA=(isJudge?-.48:.2)+gesture*(isJudge?-.75:-.95);
+ // left arm resting / slight movement
+ ctx.save();ctx.translate(-76,190);ctx.rotate(leftA);
+ line(0,0,-8,95,35,coat);ellipse(-8,100,19,19,skin);ctx.restore();
+ // right arm lifts to chest/shoulder, with forearm and palm
+ ctx.save();ctx.translate(76,190);ctx.rotate(rightA);
+ line(0,0,0,83,34,coat);ellipse(0,90,19,19,skin);
+ line(0,88,18,113,12,skin);line(18,113,28,108,8,skin);
+ ctx.restore();
+ // second small forearm gesture for visible silhouette
+ if(!isJudge){ctx.save();ctx.translate(-76,190);ctx.rotate(-.65+Math.sin(phase*2.2)*.22);line(0,0,-25,78,26,coat);ellipse(-26,86,17,17,skin);ctx.restore();}
+ ctx.restore();
+}
+function render(){
+ ctx.clearRect(0,0,W,H);drawRoom();
+ // subtle spotlight
+ if($('lights').checked){let gr=ctx.createRadialGradient(360,330,20,360,420,650);gr.addColorStop(0,'rgba(255,229,170,.16)');gr.addColorStop(1,'rgba(0,0,0,.18)');ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);}
+ // foreground characters in separate positions, feet anchored
+ person(250,570,1.05,'gerald',t,$('gerald').checked);
+ person(500,380,.88,'judge',t,$('judge').checked);
+ ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(0,0,W,14);
+}
+function setTime(v){t=Math.max(0,Math.min(duration,v));$('seek').value=t;$('time').textContent=t.toFixed(1)+'s';render()}
+function tick(now){if(!playing)return;let dt=Math.min(.05,(now-last)/1000||0);last=now;setTime(t+dt);if(t>=duration){playing=false;$('play').textContent='▶ Play';return;}raf=requestAnimationFrame(tick)}
+function play(){if(playing){playing=false;cancelAnimationFrame(raf);$('play').textContent='▶ Play';if(!audio.paused)audio.pause();return;}if(t>=duration)setTime(0);playing=true;last=performance.now();$('play').textContent='❚❚ Pause';if(audio.src&&audio.paused){audio.currentTime=t;audio.play().catch(()=>{});}raf=requestAnimationFrame(tick)}
+$('play').onclick=play;$('reset').onclick=()=>{playing=false;cancelAnimationFrame(raf);audio.pause();audio.currentTime=0;$('play').textContent='▶ Play';setTime(0)};
+$('duration').onchange=e=>{duration=Number(e.target.value);$('seek').max=duration;if(t>duration)setTime(duration);};
+$('seek').oninput=e=>{setTime(Number(e.target.value));if(!audio.paused)audio.currentTime=t;};
+['gerald','judge','lights','talk'].forEach(id=>$(id).onchange=render);
+$('audioFile').onchange=e=>{let f=e.target.files[0];if(!f)return;audio.src=URL.createObjectURL(f);$('status').textContent='Voiceover loaded. Press Sync or Play.';};
+$('sync').onclick=()=>{if(!audio.src){$('status').textContent='Pehle voiceover audio file choose karo.';return;}duration=Math.max(40,Math.min(50,Math.ceil(audio.duration||45)));$('duration').value=String(duration);$('seek').max=duration;setTime(0);$('status').textContent='Voiceover ready — Play dabao.';};
+$('png').onclick=()=>{let a=document.createElement('a');a.download='courtroom-frame.png';a.href=c.toDataURL('image/png');a.click();};
+$('record').onclick=()=>{
+ if(recording){recorder.stop();return;}
+ try{
+  let stream=c.captureStream(30),tracks=[...stream.getVideoTracks()];
+  if(audio.src){let ac=new (window.AudioContext||window.webkitAudioContext)();let src=ac.createMediaElementSource(audio);let dest=ac.createMediaStreamDestination();src.connect(dest);src.connect(ac.destination);tracks.push(...dest.stream.getAudioTracks());}
+  let out=new MediaStream(tracks);chunks=[];recorder=new MediaRecorder(out,{mimeType:'video/webm'});recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{let blob=new Blob(chunks,{type:'video/webm'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='courtroom-animation.webm';a.click();recording=false;$('record').textContent='Record WebM';$('status').textContent='Recording saved.';};recorder.start();recording=true;$('record').textContent='Stop recording';$('status').textContent='Recording… press Stop recording when finished.';if(t===0)setTime(0);play();
+ }catch(err){$('status').textContent='Recording unavailable in this browser. Try PNG or screen recording.';}
+};
+render();setTime(0);
+})();
+</script></body></html>
